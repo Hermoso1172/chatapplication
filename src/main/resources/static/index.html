@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Messenger Chat</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f2f5;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.chat-container {
+    width: 380px;
+    height: 600px;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+
+.header {
+    background: #0084ff;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.messages {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+}
+
+.message {
+    max-width: 70%;
+    margin: 8px 0;
+    padding: 10px;
+    border-radius: 15px;
+    font-size: 14px;
+}
+
+.me {
+    background: #0084ff;
+    color: white;
+    margin-left: auto;
+    border-bottom-right-radius: 2px;
+}
+
+.other {
+    background: #e4e6eb;
+    color: black;
+    margin-right: auto;
+    border-bottom-left-radius: 2px;
+}
+
+.time {
+    font-size: 10px;
+    opacity: 0.6;
+    margin-top: 3px;
+}
+
+.input-area {
+    display: flex;
+    padding: 10px;
+    border-top: 1px solid #ccc;
+}
+
+.input-area input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+}
+
+.input-area button {
+    margin-left: 8px;
+    padding: 10px 15px;
+    border: none;
+    background: #0084ff;
+    color: white;
+    border-radius: 50%;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-container">
+    <div class="header">Messenger Chat</div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="input-area">
+        <input id="msg" placeholder="Type a message..." />
+        <button onclick="send()">➤</button>
+    </div>
+</div>
+
+<script>
+const username = prompt("Enter your name:");
+const socket = new WebSocket("ws://localhost:8080/chat");
+
+socket.onmessage = function(event) {
+    const data = JSON.parse(event.data);
+    const messages = document.getElementById("messages");
+
+    const msgDiv = document.createElement("div");
+    msgDiv.classList.add("message");
+
+    msgDiv.classList.add(
+        data.user === username ? "me" : "other"
+    );
+
+    msgDiv.innerHTML = `
+        <strong>${data.user}</strong><br>
+        ${data.text}
+        <div class="time">${data.time}</div>
+    `;
+
+    messages.appendChild(msgDiv);
+    messages.scrollTop = messages.scrollHeight;
+};
+
+function send() {
+    const input = document.getElementById("msg");
+    if (input.value.trim() === "") return;
+
+    const message = {
+        user: username,
+        text: input.value,
+        time: new Date().toLocaleTimeString()
+    };
+
+    socket.send(JSON.stringify(message));
+    input.value = "";
+}
+</script>
+
+</body>
+</html>
